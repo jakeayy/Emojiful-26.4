@@ -17,9 +17,9 @@ import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.FormattedCharSequence;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -27,6 +27,7 @@ import java.util.stream.Collectors;
 public class EmojiSelectionGui extends IDrawableGuiListener {
     private static final int EMOJI_COLOR = 0xFFFFFFFF;
     private static final int LABEL_COLOR = 0xFF969696;
+    private static final float ALIAS_SCALE = 0.5F;
 
     private final ChatScreen chatScreen;
     private final EditBox fieldWidget;
@@ -86,19 +87,16 @@ public class EmojiSelectionGui extends IDrawableGuiListener {
             drawRectangle(guiGraphics, new Rect2i(this.selectionArea.getX() + this.selectionArea.getWidth() - 2, this.categorySelectionArea.getY() + progressY, 1, 5), 0xff525252);
             if (lastEmoji != null) {
                 guiGraphics.text(Minecraft.getInstance().font, lastEmoji.strings.get(0), emojiInfoArea.getX() + 2, emojiInfoArea.getY() + 6, EMOJI_COLOR);
-                StringBuilder builder = new StringBuilder();
-                lastEmoji.strings.forEach(s -> builder.append(s).append(" "));
-                List<FormattedCharSequence> iTextPropertiesList = Minecraft.getInstance().font.split(FormattedText.of(builder.toString()), (emojiInfoArea.getWidth() - 18) * 2);
-                float i = -iTextPropertiesList.size() / 2;
-                for (FormattedCharSequence reorderingProcessor : iTextPropertiesList) {
-                    StringBuilder stringBuilder = new StringBuilder();
-                    reorderingProcessor.accept((p_accept_1_, p_accept_2_, ch) -> {
-                        stringBuilder.append((char) ch);
-                        return true;
-                    });
-                    guiGraphics.text(Minecraft.getInstance().font, EmojiFontHelper.SCAPED_STRING + stringBuilder, emojiInfoArea.getX() + 15, (int) (emojiInfoArea.getY() + 8 + 4 * i), LABEL_COLOR);
-                    ++i;
+                // Font#split would replace the aliases with emoji, so split them with the plain splitter.
+                List<FormattedText> aliasLines = Minecraft.getInstance().font.getSplitter().splitLines(String.join(" ", lastEmoji.strings), (int) ((emojiInfoArea.getWidth() - 18) / ALIAS_SCALE), Style.EMPTY);
+                int firstLine = -aliasLines.size() / 2;
+                guiGraphics.pose().pushMatrix();
+                guiGraphics.pose().translate(emojiInfoArea.getX() + 15, emojiInfoArea.getY() + 8);
+                guiGraphics.pose().scale(ALIAS_SCALE, ALIAS_SCALE);
+                for (int i = 0; i < aliasLines.size(); i++) {
+                    guiGraphics.text(Minecraft.getInstance().font, EmojiFontHelper.SCAPED_STRING + EmojiFontHelper.plainText(aliasLines.get(i)), 0, (int) (4 * (firstLine + i) / ALIAS_SCALE), LABEL_COLOR);
                 }
+                guiGraphics.pose().popMatrix();
             }
             progressY = (int) (((this.categorySelectionArea.getHeight() - 10) / ((double) ClientEmojiHandler.CATEGORIES.size() - 7)) * (categoryPointer));
             drawRectangle(guiGraphics, new Rect2i(this.categorySelectionArea.getX() + this.categorySelectionArea.getWidth() - 2, this.categorySelectionArea.getY() + progressY + 2, 1, 5), 0xff525252);
