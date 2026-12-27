@@ -9,7 +9,6 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.InBedChatScreen;
-import org.lwjgl.glfw.GLFW;
 
 public class EmojifulBedChatScreen extends InBedChatScreen {
 
@@ -31,12 +30,12 @@ public class EmojifulBedChatScreen extends InBedChatScreen {
 
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y, float partialTick) {
-        super.extractRenderState(graphics, x, y, partialTick);
-        if (emojiSuggestionHelper != null) emojiSuggestionHelper.extractRenderState(graphics, x, y, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        if (emojiSuggestionHelper != null) emojiSuggestionHelper.extractRenderState(graphics);
         if (emojiSelectionGui != null) {
-            emojiSelectionGui.mouseMoved(x, y);
-            emojiSelectionGui.extractRenderState(graphics, x, y, partialTick);
+            emojiSelectionGui.mouseMoved(graphics.mouseX(), graphics.mouseY());
+            emojiSelectionGui.extractRenderState(graphics);
         }
 
     }

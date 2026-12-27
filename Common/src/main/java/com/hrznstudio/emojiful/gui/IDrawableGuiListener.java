@@ -4,7 +4,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 
 public abstract class IDrawableGuiListener implements GuiEventListener {
-    abstract void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick);
+    abstract void extractRenderState(GuiGraphicsExtractor graphics);
 
     @Override
     public void setFocused(boolean focused) {

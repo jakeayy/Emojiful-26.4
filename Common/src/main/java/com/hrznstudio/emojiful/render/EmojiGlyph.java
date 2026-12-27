@@ -9,7 +9,7 @@ import net.minecraft.client.gui.font.GlyphRenderTypes;
 import net.minecraft.client.gui.font.TextRenderable;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.client.gui.font.glyphs.BakedSheetGlyph;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
@@ -43,11 +43,11 @@ public final class EmojiGlyph implements BakedGlyph {
             float shadowOffset
     ) {
         Identifier identifier = emoji.getResourceLocationForBinding();
-        AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(identifier);
+        TextureHandle texture = Minecraft.getInstance().getTextureManager().getTexture(identifier);
         BakedSheetGlyph glyph = new BakedSheetGlyph(
                 INFO,
                 GlyphRenderTypes.createForColorTexture(identifier),
-                texture.getTextureView(),
+                texture.textureView(),
                 0.0F,
                 1.0F,
                 0.0F,

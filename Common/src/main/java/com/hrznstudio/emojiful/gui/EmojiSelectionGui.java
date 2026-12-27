@@ -20,7 +20,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -67,7 +66,7 @@ public class EmojiSelectionGui extends IDrawableGuiListener {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
         if (this.openSelectionAreaEmoji == -1) {
             List<Emoji> smileys = Constants.EMOJI_MAP.get("Smileys & Emotion");
             if (smileys != null && !smileys.isEmpty()) {
@@ -112,7 +111,7 @@ public class EmojiSelectionGui extends IDrawableGuiListener {
                     if (category.equals(firstCategory)) {
                         guiGraphics.fill(rec.getX() - 1, rec.getY() - 2, rec.getX() + rec.getWidth(), rec.getY() + rec.getHeight() - 1, -2130706433);
                     }
-                    if (rec.contains((int) lastMouseX, (int) lastMouseY) && Minecraft.getInstance().screen != null) {
+                    if (rec.contains((int) lastMouseX, (int) lastMouseY) && Minecraft.getInstance().gui.screen() != null) {
                         guiGraphics.setTooltipForNextFrame(MutableComponent.create(new PlainTextContents.LiteralContents(category.name())), (int) lastMouseX, (int) lastMouseY);
                     }
                     if (ClientEmojiHandler.SORTED_EMOJIS_FOR_SELECTION.containsKey(category) && ClientEmojiHandler.SORTED_EMOJIS_FOR_SELECTION.get(category).size() > 0) {
@@ -120,7 +119,7 @@ public class EmojiSelectionGui extends IDrawableGuiListener {
                     }
                 }
             }
-            fieldWidget.extractRenderState(guiGraphics, (int) lastMouseX, (int) lastMouseY, partialTick);
+            fieldWidget.extractRenderState(guiGraphics);
         }
     }
 
@@ -134,7 +133,7 @@ public class EmojiSelectionGui extends IDrawableGuiListener {
         }
 
         if (this.showingSelectionArea) {
-            fieldWidget.setFocused(textFieldRectangle.contains((int) mouseX, (int) mouseY));
+            setSearchFocused(textFieldRectangle.contains((int) mouseX, (int) mouseY));
             if (categorySelectionArea.contains((int) mouseX, (int) mouseY)) {
                 for (int i = 0; i < 7; i++) {
                     int selCategory = i + categoryPointer;
@@ -175,6 +174,15 @@ public class EmojiSelectionGui extends IDrawableGuiListener {
         return false;
     }
 
+    private void setSearchFocused(boolean focused) {
+        boolean wasFocused = fieldWidget.isFocused();
+        fieldWidget.setFocused(focused);
+        // Unfocusing an EditBox stops SDL text input for the window, so hand it back to the chat field.
+        if (wasFocused && !focused) {
+            chatScreen.input.setFocused(true);
+        }
+    }
+
     @Override
     public void mouseMoved(double mouseX, double mouseY) {
         this.lastMouseX = mouseX;
@@ -186,13 +194,13 @@ public class EmojiSelectionGui extends IDrawableGuiListener {
     public boolean mouseScrolled(double mouseX, double mouseY, double delta, double d) {
         if (categorySelectionArea.contains((int) mouseX, (int) mouseY)) {
             categoryPointer -= d;
-            categoryPointer = Mth.clamp(categoryPointer, 0, ClientEmojiHandler.CATEGORIES.size() - 7);
+            categoryPointer = Math.clamp(categoryPointer, 0, Math.max(0, ClientEmojiHandler.CATEGORIES.size() - 7));
             return true;
         }
         if (selectionArea.contains((int) mouseX, (int) mouseY)) {
             selectionPointer -= d;
-            selectionPointer = Mth.clamp(selectionPointer, 1, Math.max(1, getLineAmount() - 5));
-            categoryPointer = Mth.clamp(Arrays.asList(ClientEmojiHandler.CATEGORIES).indexOf(getCategory(selectionPointer)), 0, ClientEmojiHandler.CATEGORIES.size() - 7);
+            selectionPointer = Math.clamp(selectionPointer, 1, Math.max(1, getLineAmount() - 5));
+            categoryPointer = Math.clamp(Arrays.asList(ClientEmojiHandler.CATEGORIES).indexOf(getCategory(selectionPointer)), 0, Math.max(0, ClientEmojiHandler.CATEGORIES.size() - 7));
             return true;
         }
         return false;
@@ -208,7 +216,7 @@ public class EmojiSelectionGui extends IDrawableGuiListener {
     }
 
     public void toggleSelectionArea() {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
         showingSelectionArea = !showingSelectionArea;
     }
 

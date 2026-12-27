@@ -40,10 +40,11 @@ jobs:
           loaders: |
             fabric
           game-versions: |
-            26.1.2
+            26.4
+            26.4.1
           java: 25
           name: ""
-          changelog: "https://github.com/InnovativeOnlineIndustries/Emojiful/commits/26.1.2"
+          changelog: "https://github.com/jakeayy/Emojiful-26.4/commits/26.4"
       - name: Publish Minecraft Mods NeoForge
         uses: Kir-Antipov/mc-publish@v3.3.1
         with:
@@ -58,7 +59,8 @@ jobs:
           environment: client | server
           loaders: neoforge
           game-versions: |
-            26.1.2
+            26.4
+            26.4.1
           java: 25
           name: ""
-          changelog: "https://github.com/InnovativeOnlineIndustries/Emojiful/commits/26.1.2"
+          changelog: "https://github.com/jakeayy/Emojiful-26.4/commits/26.4"

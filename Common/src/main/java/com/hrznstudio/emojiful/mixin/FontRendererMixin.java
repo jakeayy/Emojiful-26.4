@@ -116,7 +116,7 @@ public class FontRendererMixin {
     @Inject(method = "width(Lnet/minecraft/network/chat/FormattedText;)I", at = @At("HEAD"), cancellable = true)
     private void emojiful$widthText(FormattedText text, CallbackInfoReturnable<Integer> callback) {
         if (!EmojiFontHelper.BYPASS.get()) {
-            callback.setReturnValue(EmojiFontHelper.width((Font) (Object) this, text.getString()));
+            callback.setReturnValue(EmojiFontHelper.width((Font) (Object) this, EmojiFontHelper.plainText(text)));
         }
     }
 }

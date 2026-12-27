@@ -37,6 +37,7 @@ public final class EmojiFontHelper {
     public static final int PLACEHOLDER = 0x2603;
     public static final float EMOJI_ADVANCE = 10.0F;
     public static final ThreadLocal<Boolean> BYPASS = ThreadLocal.withInitial(() -> false);
+    private static final int MAX_TEXT_LENGTH = 1048576;
     private static final Constructor<Style> STYLE_CONSTRUCTOR = findStyleConstructor();
     private static final ThreadLocal<Deque<Map<Integer, Emoji>>> ACTIVE_EMOJIS =
             ThreadLocal.withInitial(ArrayDeque::new);
@@ -192,15 +193,19 @@ public final class EmojiFontHelper {
         return new ParsedSequence(transformed, parsed);
     }
 
+    public static String plainText(FormattedText text) {
+        return text.getString(MAX_TEXT_LENGTH);
+    }
+
     public static FormattedText prepareForWrapping(FormattedText text) {
-        String source = text.getString();
+        String source = plainText(text);
         ParsedText parsed = parse(source);
         if (parsed.emojis().isEmpty()) {
             return text;
         }
 
         List<FormattedText> parts = new ArrayList<>();
-        text.visit((style, contents) -> {
+        text.visitWithoutResult((style, contents) -> {
             addWrappedParts(parts, contents, style);
             return java.util.Optional.empty();
         }, Style.EMPTY);

@@ -5,7 +5,8 @@ import com.hrznstudio.emojiful.platform.Services;
 import com.hrznstudio.emojiful.util.EmojiUtil;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.tuple.Pair;
@@ -35,7 +36,7 @@ public class Emoji implements Predicate<String> {
     public int sort;
     public boolean worldBased;
     public boolean deleteOldTexture;
-    public List<DynamicTexture> img = new ArrayList<>();
+    public List<TextureResources> img = new ArrayList<>();
     public List<Identifier> frames = new ArrayList<>();
     public boolean finishedLoading;
     public boolean loadedTextures;
@@ -159,18 +160,20 @@ public class Emoji implements Predicate<String> {
                 if (image == null) {
                     continue;
                 }
-                NativeImage nativeImage = new NativeImage(image.getWidth(), image.getHeight(), false);
-                for (int y = 0; y < image.getHeight(); y++) {
-                    for (int x = 0; x < image.getWidth(); x++) {
-                        nativeImage.setPixel(x, y, image.getRGB(x, y));
+                TextureResources texture;
+                try (NativeImage nativeImage = new NativeImage(image.getWidth(), image.getHeight(), false)) {
+                    for (int y = 0; y < image.getHeight(); y++) {
+                        for (int x = 0; x < image.getWidth(); x++) {
+                            nativeImage.setPixel(x, y, image.getRGB(x, y));
+                        }
                     }
+                    texture = TextureResources.from2dImage(() -> "Emojiful " + name, nativeImage);
                 }
-                DynamicTexture texture = new DynamicTexture(() -> "Emojiful " + name, nativeImage);
                 Identifier identifier = Identifier.fromNamespaceAndPath(
                         Constants.MOD_ID,
                         "textures/emoji/" + safeName() + "_" + version + "_frame_" + index++
                 );
-                Minecraft.getInstance().getTextureManager().register(identifier, texture);
+                Minecraft.getInstance().getTextureManager().registerProvider(identifier, new ExternalTextureProvider(texture));
                 img.add(texture);
                 for (int tick = 0; tick < Math.max(1, frame.getRight()); tick++) {
                     frames.add(identifier);

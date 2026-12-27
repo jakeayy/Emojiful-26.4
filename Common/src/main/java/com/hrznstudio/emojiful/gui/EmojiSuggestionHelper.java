@@ -3,6 +3,7 @@ package com.hrznstudio.emojiful.gui;
 import com.google.common.base.Strings;
 import com.hrznstudio.emojiful.ClientEmojiHandler;
 import com.hrznstudio.emojiful.render.EmojiFontHelper;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
@@ -66,7 +67,7 @@ public class EmojiSuggestionHelper extends IDrawableGuiListener {
         int keyCode = event.key();
         if (this.suggestions != null && this.suggestions.onKeyPressed(event)) {
             return true;
-        } else if (keyCode == 258) {
+        } else if (keyCode == InputConstants.KEY_TAB) {
             this.updateSuggestionList(false);
             return suggestions != null;
         } else {
@@ -90,10 +91,8 @@ public class EmojiSuggestionHelper extends IDrawableGuiListener {
                 if ((skip || cursorPosition - lastWordIndex >= 3) && (this.suggestions == null || !this.updating)) {
                     final CompletableFuture<Iterable<String>> list = CompletableFuture.supplyAsync(() -> ClientEmojiHandler.ALL_EMOJIS);
                     this.suggestionsFuture = list.thenApplyAsync(stringIterable -> createSuggestions(stringIterable, new SuggestionsBuilder(s, lastWordIndex)));
-                    this.suggestionsFuture.thenRun(() -> {
-                        if (this.suggestionsFuture.isDone())
-                            showSuggestions();
-                    });
+                    // Measuring text can upload glyph textures, which is only allowed on the render thread.
+                    this.suggestionsFuture.thenRunAsync(this::showSuggestions, Minecraft.getInstance());
                 }
         }
     }
@@ -112,7 +111,7 @@ public class EmojiSuggestionHelper extends IDrawableGuiListener {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor matrixStack, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor matrixStack) {
         if (this.suggestions != null) {
             this.suggestions.render(matrixStack);
         }
@@ -162,22 +161,22 @@ public class EmojiSuggestionHelper extends IDrawableGuiListener {
 
         public boolean onKeyPressed(KeyEvent event) {
             int keyCode = event.key();
-            if (keyCode == 265) {
+            if (keyCode == InputConstants.KEY_UP) {
                 offsetIndex(-1);
                 return true;
-            } else if (keyCode == 264) {
+            } else if (keyCode == InputConstants.KEY_DOWN) {
                 offsetIndex(1);
                 return true;
-            } else if (keyCode == 258) {
+            } else if (keyCode == InputConstants.KEY_TAB) {
                 applySuggestion();
                 return true;
-            } else if ((keyCode == 257 || keyCode == 335)) {
+            } else if ((keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_NUMPADENTER)) {
                 applySuggestion();
                 return true;
-            } else if (keyCode == 256) {
+            } else if (keyCode == InputConstants.KEY_ESCAPE) {
                 removeSuggestion();
                 return true;
-            } else if ((keyCode == 262 || keyCode == 263)) {
+            } else if ((keyCode == InputConstants.KEY_RIGHT || keyCode == InputConstants.KEY_LEFT)) {
                 EmojiSuggestionHelper.this.chatScreen.input.setSuggestion("");
                 removeSuggestion();
                 return false;
